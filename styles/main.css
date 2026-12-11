@@ -1,0 +1,337 @@
+/* ==========================================================================
+   AETHER ARENA — Core Theme, Layout, Buttons & Modals
+   ========================================================================== */
+
+:root {
+  --bg-deep: #070a12;
+  --bg-panel: rgba(13, 19, 34, 0.88);
+  --bg-card: rgba(19, 28, 48, 0.82);
+  --bg-card-hover: rgba(28, 41, 70, 0.92);
+  --border-subtle: rgba(120, 165, 255, 0.16);
+  --border-glow: rgba(96, 185, 255, 0.45);
+
+  --text-main: #eef4ff;
+  --text-muted: #93a4c4;
+  --text-dim: #5d6e8f;
+
+  --p1-color: #00e5ff;
+  --p1-glow: rgba(0, 229, 255, 0.35);
+  --p2-color: #ff4d6d;
+  --p2-glow: rgba(255, 77, 109, 0.35);
+
+  --accent-gold: #ffbe3b;
+  --accent-green: #2ee59d;
+  --accent-purple: #b16dff;
+  --danger: #ff4757;
+
+  --font-display: 'Segoe UI', 'Orbitron', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Consolas', 'Cascadia Code', 'Courier New', monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.55);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#menu-bg-canvas,
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#menu-bg-canvas {
+  z-index: 1;
+}
+
+#game-canvas {
+  z-index: 2;
+  display: none;
+}
+
+#game-canvas.active {
+  display: block;
+}
+
+/* Screens */
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: none;
+  flex-direction: column;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.screen.active {
+  display: flex;
+  opacity: 1;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Keyboard Keys */
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #e6f0ff;
+  background: linear-gradient(180deg, #253352 0%, #161f35 100%);
+  border: 1px solid rgba(130, 175, 255, 0.32);
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+  color: var(--text-main);
+  background: var(--bg-card);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #00b8ff 0%, #0066ff 100%);
+  border-color: rgba(110, 225, 255, 0.55);
+  box-shadow: 0 6px 24px rgba(0, 140, 255, 0.35);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 8px 30px rgba(0, 190, 255, 0.55);
+}
+
+.btn-secondary {
+  background: linear-gradient(135deg, #ff4d6d 0%, #c9184a 100%);
+  border-color: rgba(255, 140, 160, 0.45);
+  box-shadow: 0 6px 24px rgba(255, 77, 109, 0.3);
+}
+
+.btn-secondary:hover {
+  box-shadow: 0 8px 30px rgba(255, 77, 109, 0.5);
+}
+
+.btn-ghost {
+  background: rgba(25, 36, 62, 0.65);
+  border-color: var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.btn-ghost:hover {
+  color: var(--text-main);
+  border-color: var(--border-glow);
+  background: rgba(35, 50, 86, 0.85);
+}
+
+.btn-danger-ghost {
+  background: rgba(255, 71, 87, 0.1);
+  border-color: rgba(255, 71, 87, 0.35);
+  color: #ff808b;
+}
+
+.btn-danger-ghost:hover {
+  background: rgba(255, 71, 87, 0.24);
+  color: #ffffff;
+}
+
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  border-radius: var(--radius-sm);
+}
+
+.btn-lg {
+  padding: 13px 28px;
+  font-size: 1rem;
+}
+
+.btn-xl {
+  padding: 16px 28px;
+  min-width: 245px;
+  justify-content: flex-start;
+  text-align: left;
+  border-radius: var(--radius-lg);
+}
+
+.btn-xl .btn-icon {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.btn-xl .btn-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.btn-xl .btn-text strong {
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+}
+
+.btn-xl .btn-text small {
+  font-size: 0.74rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+}
+
+/* Modals */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 7, 15, 0.78);
+  backdrop-filter: blur(8px);
+  padding: 20px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  background: linear-gradient(165deg, rgba(19, 28, 49, 0.96) 0%, rgba(10, 15, 28, 0.98) 100%);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+}
+
+.modal-card.modal-wide {
+  max-width: 780px;
+}
+
+.modal-card h2 {
+  font-size: 1.45rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.modal-sub {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 22px;
+}
+
+.modal-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* Form Controls */
+select {
+  background: #10182b;
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+select:focus {
+  border-color: var(--p1-color);
+}
+
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--p1-color);
+  cursor: pointer;
+}
+
+input[type="range"] {
+  width: 140px;
+  accent-color: var(--p1-color);
+  cursor: pointer;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(10, 14, 26, 0.6);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 150, 255, 0.3);
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 150, 255, 0.55);
+}

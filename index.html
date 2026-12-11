@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER ARENA // Chrono-Mech Duel</title>
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/menus.css" />
+  <link rel="stylesheet" href="styles/hud.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Animated Background Canvas for Menus -->
+    <canvas id="menu-bg-canvas"></canvas>
+
+    <!-- Main Game Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- ==================== TITLE SCREEN ==================== -->
+    <section id="screen-title" class="screen active">
+      <div class="title-backdrop"></div>
+      <div class="title-container">
+        <div class="title-badge">2-PLAYER TACTICAL MECH BRAWLER</div>
+        <h1 class="game-logo">
+          <span class="logo-aether">AETHER</span>
+          <span class="logo-arena">ARENA</span>
+        </h1>
+        <p class="game-subtitle">CHRONO-MECH DUEL // LOCAL PVP &amp; CPU SKIRMISH</p>
+
+        <div class="title-actions">
+          <button id="btn-play-2p" class="btn btn-primary btn-xl">
+            <span class="btn-icon">⚔</span>
+            <span class="btn-text">
+              <strong>2P LOCAL DUEL</strong>
+              <small>Shared Keyboard PvP</small>
+            </span>
+          </button>
+          <button id="btn-play-1p" class="btn btn-secondary btn-xl">
+            <span class="btn-icon">🤖</span>
+            <span class="btn-text">
+              <strong>1P VS CPU</strong>
+              <small>Battle Tactical AI</small>
+            </span>
+          </button>
+        </div>
+
+        <div class="title-secondary-actions">
+          <button id="btn-how-to-play" class="btn btn-ghost">Controls &amp; Guide</button>
+          <button id="btn-settings" class="btn btn-ghost">Match Settings</button>
+          <button id="btn-toggle-audio" class="btn btn-ghost">Sound: ON</button>
+        </div>
+
+        <div class="title-footer">
+          <div class="quick-controls-strip">
+            <div class="qc-player p1">
+              <span class="qc-tag">P1</span>
+              <span>Move: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+              <span>Fire: <kbd>F</kbd></span>
+              <span>Skill: <kbd>G</kbd></span>
+              <span>Dash: <kbd>H</kbd></span>
+              <span>Ult: <kbd>R</kbd></span>
+            </div>
+            <div class="qc-divider"></div>
+            <div class="qc-player p2">
+              <span class="qc-tag">P2</span>
+              <span>Move: <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span>
+              <span>Fire: <kbd>J</kbd></span>
+              <span>Skill: <kbd>K</kbd></span>
+              <span>Dash: <kbd>L</kbd></span>
+              <span>Ult: <kbd>U</kbd></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MECH & ARENA SELECT ==================== -->
+    <section id="screen-select" class="screen">
+      <header class="select-header">
+        <button id="btn-select-back" class="btn btn-ghost btn-sm">← Back</button>
+        <div class="select-title-group">
+          <h2 id="select-mode-title">2P LOCAL DUEL — DEPLOYMENT</h2>
+          <p>Choose your Chrono-Mech chassis and combat arena</p>
+        </div>
+        <button id="btn-start-match" class="btn btn-primary btn-lg">LAUNCH MATCH ▶</button>
+      </header>
+
+      <div class="select-body">
+        <!-- Player 1 Panel -->
+        <div class="player-select-panel p1-panel">
+          <div class="panel-header">
+            <span class="player-badge p1">PLAYER 1</span>
+            <span id="p1-ready-status" class="ready-pill ready">READY</span>
+          </div>
+          <div id="p1-mech-list" class="mech-card-grid"></div>
+          <div id="p1-mech-details" class="mech-detail-box"></div>
+        </div>
+
+        <!-- Center Arena & Match Config -->
+        <div class="center-select-panel">
+          <div class="arena-select-header">
+            <h3>COMBAT ARENA</h3>
+            <span id="arena-hazard-tag" class="hazard-tag">HAZARDS ACTIVE</span>
+          </div>
+          <div id="arena-list" class="arena-card-list"></div>
+          <div id="arena-preview-box" class="arena-preview-box">
+            <canvas id="arena-preview-canvas" width="320" height="190"></canvas>
+            <div id="arena-preview-desc" class="arena-preview-desc"></div>
+          </div>
+          <div class="quick-match-options">
+            <div class="qmo-item">
+              <label for="select-rounds">Rounds to Win</label>
+              <select id="select-rounds">
+                <option value="2">First to 2 (Bo3)</option>
+                <option value="3" selected>First to 3 (Bo5)</option>
+                <option value="4">First to 4 (Bo7)</option>
+              </select>
+            </div>
+            <div class="qmo-item" id="cpu-difficulty-wrap" style="display: none;">
+              <label for="select-cpu-diff">CPU Difficulty</label>
+              <select id="select-cpu-diff">
+                <option value="easy">Recruit</option>
+                <option value="medium" selected>Veteran</option>
+                <option value="hard">Ace Pilot</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Player 2 / CPU Panel -->
+        <div class="player-select-panel p2-panel">
+          <div class="panel-header">
+            <span id="p2-panel-badge" class="player-badge p2">PLAYER 2</span>
+            <span id="p2-ready-status" class="ready-pill ready">READY</span>
+          </div>
+          <div id="p2-mech-list" class="mech-card-grid"></div>
+          <div id="p2-mech-details" class="mech-detail-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== IN-GAME HUD ==================== -->
+    <div id="game-hud" class="hud-overlay hidden">
+      <!-- Top Bar -->
+      <div class="hud-top-bar">
+        <!-- P1 Status -->
+        <div class="hud-player hud-p1">
+          <div class="hud-identity">
+            <span class="hud-tag p1">P1</span>
+            <span id="hud-p1-name" class="hud-mech-name">VANGUARD</span>
+            <div id="hud-p1-rounds" class="hud-round-pips"></div>
+          </div>
+          <div class="hud-bars">
+            <div class="bar-track hp-track">
+              <div id="hud-p1-hp-lag" class="bar-lag"></div>
+              <div id="hud-p1-hp" class="bar-fill hp-fill"></div>
+              <span id="hud-p1-hp-text" class="bar-text">100 / 100</span>
+            </div>
+            <div class="bar-track shield-track">
+              <div id="hud-p1-shield" class="bar-fill shield-fill"></div>
+            </div>
+          </div>
+          <div class="hud-abilities">
+            <div class="ability-pip" id="hud-p1-skill">
+              <span class="ab-key">G</span>
+              <span class="ab-name">SKILL</span>
+              <div class="ab-cd-mask"></div>
+            </div>
+            <div class="ability-pip" id="hud-p1-dash">
+              <span class="ab-key">H</span>
+              <span class="ab-name">DASH</span>
+              <div class="ab-cd-mask"></div>
+            </div>
+            <div class="ability-pip ult-pip" id="hud-p1-ult">
+              <span class="ab-key">R</span>
+              <span class="ab-name">ULT</span>
+              <span id="hud-p1-ult-pct" class="ult-pct">0%</span>
+              <div class="ab-cd-mask"></div>
+            </div>
+          </div>
+          <div id="hud-p1-buffs" class="hud-buffs"></div>
+        </div>
+
+        <!-- Center Match Clock -->
+        <div class="hud-center-clock">
+          <div id="hud-round-label" class="hud-round-label">ROUND 1</div>
+          <div id="hud-timer" class="hud-timer">01:30</div>
+          <div id="hud-sudden-death" class="hud-sudden-death hidden">SUDDEN DEATH</div>
+        </div>
+
+        <!-- P2 Status -->
+        <div class="hud-player hud-p2">
+          <div class="hud-identity">
+            <div id="hud-p2-rounds" class="hud-round-pips"></div>
+            <span id="hud-p2-name" class="hud-mech-name">PHANTOM</span>
+            <span id="hud-p2-tag" class="hud-tag p2">P2</span>
+          </div>
+          <div class="hud-bars">
+            <div class="bar-track hp-track">
+              <div id="hud-p2-hp-lag" class="bar-lag"></div>
+              <div id="hud-p2-hp" class="bar-fill hp-fill"></div>
+              <span id="hud-p2-hp-text" class="bar-text">100 / 100</span>
+            </div>
+            <div class="bar-track shield-track">
+              <div id="hud-p2-shield" class="bar-fill shield-fill"></div>
+            </div>
+          </div>
+          <div class="hud-abilities">
+            <div class="ability-pip ult-pip" id="hud-p2-ult">
+              <span class="ab-key">U</span>
+              <span class="ab-name">ULT</span>
+              <span id="hud-p2-ult-pct" class="ult-pct">0%</span>
+              <div class="ab-cd-mask"></div>
+            </div>
+            <div class="ability-pip" id="hud-p2-dash">
+              <span class="ab-key">L</span>
+              <span class="ab-name">DASH</span>
+              <div class="ab-cd-mask"></div>
+            </div>
+            <div class="ability-pip" id="hud-p2-skill">
+              <span class="ab-key">K</span>
+              <span class="ab-name">SKILL</span>
+              <div class="ab-cd-mask"></div>
+            </div>
+          </div>
+          <div id="hud-p2-buffs" class="hud-buffs"></div>
+        </div>
+      </div>
+
+      <!-- Center Announcement Banner -->
+      <div id="hud-banner" class="hud-banner hidden">
+        <div id="hud-banner-main" class="banner-main">ROUND 1</div>
+        <div id="hud-banner-sub" class="banner-sub">GET READY</div>
+      </div>
+
+      <!-- Combat Event Feed -->
+      <div id="hud-feed" class="hud-feed"></div>
+
+      <!-- Bottom Quick Hint -->
+      <div class="hud-bottom-bar">
+        <span>Press <kbd>ESC</kbd> or <kbd>P</kbd> to Pause</span>
+      </div>
+    </div>
+
+    <!-- ==================== PAUSE MODAL ==================== -->
+    <div id="modal-pause" class="modal hidden">
+      <div class="modal-card">
+        <h2>MATCH PAUSED</h2>
+        <p class="modal-sub">Systems on standby</p>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn btn-primary">Resume Duel</button>
+          <button id="btn-restart-match" class="btn btn-secondary">Restart Match</button>
+          <button id="btn-quit-to-select" class="btn btn-ghost">Change Mechs / Arena</button>
+          <button id="btn-quit-to-title" class="btn btn-danger-ghost">Exit to Title</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== POST-MATCH VICTORY SCREEN ==================== -->
+    <section id="screen-victory" class="screen">
+      <div class="victory-container">
+        <div id="victory-winner-badge" class="victory-badge">PLAYER 1 VICTORY</div>
+        <h2 id="victory-headline" class="victory-headline">ARENA CHAMPION</h2>
+        <div id="victory-scoreline" class="victory-scoreline">3 — 1</div>
+
+        <div class="victory-stats-grid">
+          <div class="stats-col p1-stats">
+            <h3 id="stats-p1-title">P1 // VANGUARD</h3>
+            <div id="stats-p1-rows" class="stats-rows"></div>
+          </div>
+          <div class="stats-col match-highlights">
+            <h3>MATCH HIGHLIGHTS</h3>
+            <div id="stats-highlights" class="highlights-list"></div>
+          </div>
+          <div class="stats-col p2-stats">
+            <h3 id="stats-p2-title">P2 // PHANTOM</h3>
+            <div id="stats-p2-rows" class="stats-rows"></div>
+          </div>
+        </div>
+
+        <div class="victory-actions">
+          <button id="btn-rematch" class="btn btn-primary btn-lg">REMATCH</button>
+          <button id="btn-victory-select" class="btn btn-secondary btn-lg">CHANGE LOADOUT</button>
+          <button id="btn-victory-title" class="btn btn-ghost btn-lg">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CONTROLS & GUIDE MODAL ==================== -->
+    <div id="modal-guide" class="modal hidden">
+      <div class="modal-card modal-wide">
+        <div class="modal-header-row">
+          <h2>CONTROLS &amp; TACTICAL GUIDE</h2>
+          <button id="btn-close-guide" class="btn btn-ghost btn-sm">✕</button>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-section">
+            <h3 class="p1-text">Player 1 Controls</h3>
+            <ul class="key-list">
+              <li><span>Move / Aim</span><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span></li>
+              <li><span>Primary Fire</span><span><kbd>F</kbd> (hold for auto)</span></li>
+              <li><span>Tactical Skill</span><span><kbd>G</kbd></span></li>
+              <li><span>Chrono Dash (i-frames)</span><span><kbd>H</kbd></span></li>
+              <li><span>Ultimate Ability</span><span><kbd>R</kbd> (at 100%)</span></li>
+            </ul>
+          </div>
+          <div class="guide-section">
+            <h3 class="p2-text">Player 2 Controls</h3>
+            <ul class="key-list">
+              <li><span>Move / Aim</span><span><kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd></span></li>
+              <li><span>Primary Fire</span><span><kbd>J</kbd> (hold for auto)</span></li>
+              <li><span>Tactical Skill</span><span><kbd>K</kbd></span></li>
+              <li><span>Chrono Dash (i-frames)</span><span><kbd>L</kbd></span></li>
+              <li><span>Ultimate Ability</span><span><kbd>U</kbd> (at 100%)</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="guide-mechanics">
+          <h3>Core Combat Mechanics</h3>
+          <div class="mechanics-cards">
+            <div class="mech-tip">
+              <strong>Chrono Dash</strong>
+              <p>Grants brief invulnerability frames to dodge incoming projectiles and bursts through danger.</p>
+            </div>
+            <div class="mech-tip">
+              <strong>Ultimate Charge</strong>
+              <p>Builds automatically over time, faster when dealing or taking damage. Unleash at 100%!</p>
+            </div>
+            <div class="mech-tip">
+              <strong>Arena Power-Ups</strong>
+              <p>Grab Repair Kits, Overdrive (damage + speed), Overshield, and Chrono-Haste orbs.</p>
+            </div>
+            <div class="mech-tip">
+              <strong>Sudden Death</strong>
+              <p>When the round timer hits 00:00, an inward plasma ring closes the arena. Stay inside!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SETTINGS MODAL ==================== -->
+    <div id="modal-settings" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-header-row">
+          <h2>MATCH SETTINGS</h2>
+          <button id="btn-close-settings" class="btn btn-ghost btn-sm">✕</button>
+        </div>
+        <div class="settings-list">
+          <div class="setting-row">
+            <label for="setting-round-time">Round Duration</label>
+            <select id="setting-round-time">
+              <option value="60">60 Seconds</option>
+              <option value="90" selected>90 Seconds</option>
+              <option value="120">120 Seconds</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label for="setting-powerups">Power-Up Frequency</label>
+            <select id="setting-powerups">
+              <option value="low">Low</option>
+              <option value="normal" selected>Normal</option>
+              <option value="high">Chaos (High)</option>
+              <option value="off">Disabled</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label for="setting-hazards">Arena Hazards</label>
+            <input type="checkbox" id="setting-hazards" checked />
+          </div>
+          <div class="setting-row">
+            <label for="setting-shake">Screen Shake &amp; Hit-Stop</label>
+            <input type="checkbox" id="setting-shake" checked />
+          </div>
+          <div class="setting-row">
+            <label for="setting-dmg-nums">Floating Damage Numbers</label>
+            <input type="checkbox" id="setting-dmg-nums" checked />
+          </div>
+          <div class="setting-row">
+            <label for="setting-volume">Master Audio Volume</label>
+            <input type="range" id="setting-volume" min="0" max="100" value="65" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-save-settings" class="btn btn-primary">Save &amp; Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (ordered cleanly for global namespace / modular architecture) -->
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/projectiles.js"></script>
+  <script src="js/arena.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
